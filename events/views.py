@@ -1,6 +1,7 @@
-from datetime import date
+from datetime import MAXYEAR, MINYEAR, date
 from django.template import loader
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
+from django.shortcuts import get_object_or_404
 from events.models import Event, TextPage
 
 # Глобальный кортеж с названиями месяцев
@@ -45,6 +46,8 @@ def index(request):
 
 def year_list(request, events_year):
     """Для страницы всех событий одного года."""
+    if not MINYEAR <= events_year <= MAXYEAR:
+        raise Http404
     # Берем сегодняшнюю дату
     todayDate = date.today()
     template = loader.get_template('year_list.html')
@@ -76,7 +79,7 @@ def day_detail(request, event_month, event_day):
 def text_page(request, slug):
     """Статичные текстовые страницы."""
     template = loader.get_template('text_page.html')
-    page = TextPage.objects.get(slug=slug)
+    page = get_object_or_404(TextPage, slug=slug)
     page_text = page.text
     page_title = page.title
     context = {'page_text': page_text, 'page_title': page_title}
